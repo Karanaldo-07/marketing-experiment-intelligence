@@ -1,0 +1,11 @@
+.venv/
+.env*
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.ruff_cache/
+*.joblib
+*.duckdb*
+*.log
+.pbi/

@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Incrementality lab</title>
+    <script src="/plotly.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f5f8;
+        color: #47213e;
+        font:
+          15px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      header {
+        color: white;
+        background: #47213e;
+      }
+      main,
+      .wrap {
+        max-width: 1280px;
+        margin: auto;
+        padding: 22px 4%;
+      }
+      .line,
+      nav,
+      .controls,
+      .kpis,
+      .charts {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      .stamp,
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+      }
+      .stamp {
+        opacity: 0.8;
+      }
+      h1 {
+        font-size: clamp(29px, 4vw, 42px);
+        letter-spacing: -1.2px;
+        margin: 13px 0 5px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      nav {
+        gap: 24px;
+      }
+      a,
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      nav button {
+        padding: 9px 0;
+        border: none;
+        background: none;
+        color: #ccd4df;
+        border-bottom: 3px solid transparent;
+      }
+      nav .active {
+        color: white;
+        border-bottom-color: white;
+      }
+      header .wrap {
+        padding-bottom: 0;
+      }
+      a {
+        color: white;
+        font-size: 13px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        background: white;
+        border: 1px solid #c3ccd6;
+        border-radius: 6px;
+        padding: 9px 12px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 140px;
+      }
+      input[type="range"] {
+        width: 250px;
+        accent-color: #a62d5a;
+      }
+      input[type="number"] {
+        width: 150px;
+      }
+      .controls {
+        margin-bottom: 18px;
+        align-items: end;
+      }
+      .card,
+      .kpi,
+      article {
+        background: white;
+        border: 1px solid #dce2ea;
+        border-radius: 12px;
+        padding: 18px;
+        min-width: 0;
+      }
+      .kpi {
+        flex: 1 1 155px;
+        border-top: 3px solid #a62d5a;
+      }
+      .kpi b {
+        display: block;
+        font-size: 29px;
+        letter-spacing: -0.7px;
+        font-variant-numeric: tabular-nums;
+      }
+      .muted,
+      small {
+        color: #536277;
+        font-size: 13px;
+      }
+      .charts {
+        align-items: stretch;
+        margin: 16px 0;
+      }
+      .card {
+        flex: 1 1 365px;
+      }
+      .plot {
+        height: 267px;
+      }
+      article {
+        overflow: auto;
+        margin: 16px 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        white-space: nowrap;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 9px 12px;
+        border-bottom: 1px solid #e5eaf0;
+      }
+      th {
+        background: #f3f6fa;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      .note {
+        border-left: 4px solid #a62d5a;
+        padding: 10px 15px;
+        margin: 16px 0;
+        background: #fff;
+      }
+      button.go {
+        background: #a62d5a;
+        color: white;
+        border: none;
+      }
+      output {
+        display: block;
+        padding-top: 12px;
+        white-space: pre-wrap;
+      }
+      .error {
+        color: #992e20;
+      }
+      summary {
+        cursor: pointer;
+      }
+      footer {
+        padding: 12px 0 32px;
+      }
+      nav button {
+        border-radius: 0;
+      }
+      button:focus-visible {
+        outline: 3px solid #e2a044;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="line">
+          <span class="eyebrow">Campaign analytics</span
+          ><a href="/report" download="analysis.json">Download report ↓</a>
+        </div>
+        <div class="line">
+          <h1>Incrementality lab</h1>
+          <span class="stamp">CRITEO / V2.1</span>
+        </div>
+        <nav>
+          <button class="active" onclick="show(0)">Impact estimate</button
+          ><button onclick="show(1)">Segment checks</button>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div id="view">Loading analysis…</div>
+      <footer class="muted">
+        Criteo AI Lab • Diemert et al. • CC BY-NC-SA 4.0. One basis point equals
+        0.01 percentage points. Assignment is the comparison group.
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        view = $("view"),
+        ink = "#47213e",
+        a = "#a62d5a",
+        b = "#157564",
+        fmt = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 2 }),
+        pct = (x) => (100 * x).toFixed(1) + "%",
+        esc = (x) =>
+          String(x)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;");
+      const cards = (rows) =>
+        '<div class="kpis">' +
+        rows
+          .map(
+            ([name, value, hint]) =>
+              '<div class="kpi"><span class="muted">' +
+              name +
+              "</span><b>" +
+              value +
+              "</b><small>" +
+              hint +
+              "</small></div>",
+          )
+          .join("") +
+        "</div>";
+      function charts(x, y) {
+        return (
+          '<div class="charts">' +
+          [x, y]
+            .map(
+              (z, i) =>
+                '<div class="card"><h2>' +
+                z +
+                '</h2><div class="plot" id="p' +
+                i +
+                '"></div></div>',
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function table(title, cols, rows) {
+        return (
+          "<article><h2>" +
+          title +
+          "</h2><table><thead><tr>" +
+          cols.map((c) => "<th>" + esc(c) + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r) =>
+                "<tr>" +
+                r.map((v) => "<td>" + esc(v) + "</td>").join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table></article>"
+        );
+      }
+      function plot(i, data, more = {}) {
+        Plotly.react(
+          "p" + i,
+          data,
+          {
+            font: { family: "Segoe UI, Arial", color: ink },
+            margin: { l: 52, r: 22, t: 10, b: 50 },
+            colorway: [a, b, "#64748b", "#a58134"],
+            legend: { orientation: "h", y: -0.22 },
+            yaxis: { gridcolor: "#e5eaf0", rangemode: "tozero" },
+            ...more,
+          },
+          { displayModeBar: false, responsive: true },
+        );
+      }
+      function series(name, x, y, type = "bar") {
+        return { name, x, y, type, mode: "lines+markers", marker: { size: 5 } };
+      }
+      let d;
+      function show(i) {
+        document
+          .querySelectorAll("nav button")
+          .forEach((el, j) => el.classList.toggle("active", j === i));
+        if (d) render(i);
+      }
+
+      const rate = (x) => (100 * x).toFixed(3) + "%",
+        bp = (x) => (10000 * x).toFixed(2) + " bp",
+        money = (x) =>
+          x.toLocaleString("en-US", {
+            style: "currency",
+            currency: "USD",
+            maximumFractionDigits: 0,
+          });
+      function render(i) {
+        const p = d.primary,
+          arms = d.arms;
+        if (i) {
+          view.innerHTML =
+            table(
+              "Exploratory conversion contrasts",
+              [
+                "Projected feature",
+                "Users",
+                "Control",
+                "Treatment",
+                "Difference",
+                "Holm p",
+              ],
+              d.segments.map((s) => [
+                s.band,
+                fmt(s.n),
+                rate(s.control),
+                rate(s.treatment),
+                bp(s.difference),
+                s.adjusted.toExponential(2),
+              ]),
+            ) +
+            '<div class="note">Holm adjusts for three within-band comparisons. Differences in significance do not establish a difference between segments. The projected feature has no business label.</div>' +
+            table(
+              "Next test · estimated users per equal arm",
+              ["Relative target", "Users per arm", "Approximate power"],
+              d.plans.map((r) => [
+                pct(r.relative),
+                fmt(r.per_arm),
+                pct(r.power),
+              ]),
+            ) +
+            "<article>Design assumptions include independent units, control rate " +
+            rate(p.control) +
+            ", two-sided α = 5% and a fixed endpoint. Recalculate with a current baseline before recruiting.</article>";
+          return;
+        }
+        view.innerHTML =
+          cards([
+            ["Control", rate(p.control), fmt(arms[0].n) + " assigned"],
+            ["Treatment", rate(p.treatment), fmt(arms[1].n) + " assigned"],
+            [
+              "Absolute lift",
+              bp(p.difference),
+              pct(p.relative) + " relative lift",
+            ],
+            [
+              "95% interval",
+              bp(p.low).split(" ")[0] + " – " + bp(p.high).split(" ")[0],
+              "Basis points • conversion",
+            ],
+          ]) +
+          charts("Conversion per 10,000 assigned", "Visit rate by assignment") +
+          '<article><h2>Would the lift cover campaign costs?</h2><div class="controls"><label>Audience<input id="size" type="number" min="1" value="100000" oninput="update()"></label><label>Margin per conversion ($)<input id="margin" type="number" value="50" oninput="update()"></label><label>Cost per assigned user ($)<input id="cost" type="number" step=".001" value="0.02" oninput="update()"></label></div><div id="sim"></div></article>' +
+          table(
+            "Funnel counts",
+            ["Group", "Assigned", "Exposed", "Visits", "Conversions"],
+            arms.map((r, j) => [
+              j ? "Treatment" : "Control",
+              fmt(r.n),
+              fmt(r.exposed),
+              fmt(r.visits),
+              fmt(r.conversions),
+            ]),
+          ) +
+          '<div class="note">Benchmark scenario only. The publisher sampled users unevenly for privacy. Do not extrapolate these effects to the original campaigns.</div>';
+        const x = ["Control", "Treatment"];
+        plot(0, [
+          {
+            ...series("Conversions", x, [
+              p.control * 10000,
+              p.treatment * 10000,
+            ]),
+            marker: { color: [b, a] },
+          },
+        ]);
+        plot(
+          1,
+          [
+            {
+              ...series("Visits", x, [d.visits.control, d.visits.treatment]),
+              marker: { color: [b, a] },
+            },
+          ],
+          { yaxis: { tickformat: ".1%", rangemode: "tozero" } },
+        );
+        update();
+      }
+      function update() {
+        const n = $("size").valueAsNumber,
+          m = $("margin").valueAsNumber,
+          c = $("cost").valueAsNumber,
+          p = d.primary;
+        if (!(n > 0 && m >= 0 && c >= 0 && Number.isFinite(n * m + n * c))) {
+          $("sim").textContent =
+            "Use a positive audience and nonnegative amounts.";
+          return;
+        }
+        const net = (x) => n * (m * x - c);
+        $("sim").innerHTML =
+          "<b>" +
+          money(net(p.difference)) +
+          " estimated net contribution</b> · " +
+          money(net(p.low)) +
+          " to " +
+          money(net(p.high)) +
+          " using the lift interval. Break-even cost $" +
+          (p.difference * m).toFixed(4) +
+          " per person. Hypothetical inputs only.";
+      }
+      fetch("/report")
+        .then((r) => {
+          if (!r.ok) throw Error();
+          return r.json();
+        })
+        .then((data) => {
+          d = data;
+          show(0);
+        })
+        .catch(
+          () =>
+            (view.innerHTML =
+              '<p class="error">Analysis unavailable. Run python pipeline.py and reload.</p>'),
+        );
+    </script>
+  </body>
+</html>
