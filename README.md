@@ -47,7 +47,7 @@ Change the audience, contribution margin and cost per assigned user. Segment che
 
 ## Validation and scope
 
-Local pytest run — 6 passed, 1 warning in 6.85s. Edge was used to exercise the local interface. Hosted checks run separately. Criteo pooled several tests and subsampled nonuniformly for privacy. These estimates describe the released benchmark. The original campaign uplift and return cannot be recovered. Independence and allocation cannot be fully audited. Naive intervals ignore clustering and selection.
+Local pytest run — 6 passed with warnings treated as errors. Edge was used to exercise the local interface. Hosted checks run separately. Criteo pooled several tests and subsampled nonuniformly for privacy. These estimates describe the released benchmark. The original campaign uplift and return cannot be recovered. Independence and allocation cannot be fully audited. Naive intervals ignore clustering and selection.
 
 **Next experiment** — Design a new fixed-horizon test with known allocation, stable IDs and campaign-level strata. Compare a stratified interval with the pooled estimate.
 
