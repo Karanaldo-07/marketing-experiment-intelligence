@@ -1,4 +1,4 @@
-# Learn Marketing experiments and conversion lift
+# Learning guide · Campaign Conversion Lift and Experiment Design
 
 Start with Python functions, DataFrame indexing, HTTP and basic probability. Review SciPy, two-proportion tests, confidence intervals, power analysis, Holm correction. Keep a copy of the baseline report before experimenting.
 

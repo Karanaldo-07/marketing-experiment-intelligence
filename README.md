@@ -1,4 +1,4 @@
-# Marketing experiments and conversion lift
+# Campaign Conversion Lift and Experiment Design
 
 A marketing team needs to know whether a measured conversion difference is precise enough to justify a new campaign test. This lab connects assignment-level analysis with sample planning and break-even costs.
 
@@ -60,4 +60,6 @@ Local pytest run — 6 passed, 1 warning in 6.85s. Edge was used to exercise the
 
 [Learning path](LEARNING_GUIDE.md) · [Interview practice](INTERVIEW_GUIDE.md) · [Résumé notes](RESUME_GUIDE.md)
 
-[Karan Sampat Bise](https://github.com/Karanaldo-07) · AI-assisted portfolio project · [MIT code license](LICENSE)
+[Karan Sampat Bise](https://github.com/Karanaldo-07) · [MIT code license](LICENSE)
+
+**Data Analytics Project** · Personal portfolio work. AI tools supported development and documentation.

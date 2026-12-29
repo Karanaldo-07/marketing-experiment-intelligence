@@ -1,8 +1,8 @@
-# Marketing experiments and conversion lift
+# Campaign Conversion Lift and Experiment Design
 
 A marketing team needs to know whether a measured conversion difference is precise enough to justify a new campaign test. This lab connects assignment-level analysis with sample planning and break-even costs.
 
-List under personal projects. This is AI-assisted work. Use these bullets after reproducing the results and checking that you can explain the code. No employment or production deployment is implied.
+List under personal projects. Use these bullets after reproducing the results and checking that you can explain the code. No employment or production deployment is implied.
 
 - Streamed 13.98 million benchmark records with bounded-memory validation and funnel checks.
 - Estimated a conversion difference of 11.52 basis points with a 95% interval of 10.85–12.19.
